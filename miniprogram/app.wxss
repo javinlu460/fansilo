@@ -1,0 +1,119 @@
+/**app.wxss**/
+page {
+  background-color: #f3f4f6;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  height: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* 隐藏滚动条 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 动画 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0.9); opacity: 0; }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-12rpx) rotate(-2deg); }
+  20%, 40%, 60%, 80% { transform: translateX(12rpx) rotate(2deg); }
+}
+
+@keyframes rumble {
+  0% { transform: translate(3rpx, 3rpx) rotate(0deg) scale(1); }
+  10% { transform: translate(-3rpx, -5rpx) rotate(-2deg) scale(0.98); }
+  20% { transform: translate(-8rpx, 0rpx) rotate(2deg) scale(1.02); }
+  30% { transform: translate(8rpx, 5rpx) rotate(0deg) scale(0.99); }
+  40% { transform: translate(3rpx, -3rpx) rotate(2deg) scale(1.01); }
+  50% { transform: translate(-3rpx, 5rpx) rotate(-2deg) scale(0.98); }
+  60% { transform: translate(-8rpx, 3rpx) rotate(0deg) scale(1.02); }
+  70% { transform: translate(8rpx, 3rpx) rotate(-2deg) scale(0.99); }
+  80% { transform: translate(-3rpx, -3rpx) rotate(2deg) scale(1.01); }
+  90% { transform: translate(3rpx, 5rpx) rotate(0deg) scale(0.98); }
+  100% { transform: translate(3rpx, -5rpx) rotate(-2deg) scale(1); }
+}
+
+/* 快速抖动动画（焦虑模式充能时） */
+@keyframes rumbleFast {
+  0% { transform: translate(4rpx, 4rpx) rotate(0deg) scale(1); }
+  5% { transform: translate(-4rpx, -6rpx) rotate(-3deg) scale(0.97); }
+  10% { transform: translate(-10rpx, 0rpx) rotate(3deg) scale(1.03); }
+  15% { transform: translate(10rpx, 6rpx) rotate(0deg) scale(0.98); }
+  20% { transform: translate(4rpx, -4rpx) rotate(3deg) scale(1.02); }
+  25% { transform: translate(-4rpx, 6rpx) rotate(-3deg) scale(0.97); }
+  30% { transform: translate(-10rpx, 4rpx) rotate(0deg) scale(1.03); }
+  35% { transform: translate(10rpx, 4rpx) rotate(-3deg) scale(0.98); }
+  40% { transform: translate(-4rpx, -4rpx) rotate(3deg) scale(1.02); }
+  45% { transform: translate(4rpx, 6rpx) rotate(0deg) scale(0.97); }
+  50% { transform: translate(-4rpx, -6rpx) rotate(-3deg) scale(1.03); }
+  55% { transform: translate(10rpx, 0rpx) rotate(3deg) scale(0.98); }
+  60% { transform: translate(-10rpx, 6rpx) rotate(0deg) scale(1.02); }
+  65% { transform: translate(4rpx, -4rpx) rotate(-3deg) scale(0.97); }
+  70% { transform: translate(-4rpx, 4rpx) rotate(3deg) scale(1.03); }
+  75% { transform: translate(10rpx, 4rpx) rotate(0deg) scale(0.98); }
+  80% { transform: translate(-10rpx, -4rpx) rotate(-3deg) scale(1.02); }
+  85% { transform: translate(4rpx, 6rpx) rotate(3deg) scale(0.97); }
+  90% { transform: translate(-4rpx, 0rpx) rotate(0deg) scale(1.03); }
+  95% { transform: translate(10rpx, -6rpx) rotate(-3deg) scale(0.98); }
+  100% { transform: translate(4rpx, -6rpx) rotate(3deg) scale(1); }
+}
+
+/* 强烈震动动画（愤怒模式点击时） */
+@keyframes shakeStrong {
+  0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+  5%, 15%, 25%, 35%, 45% { transform: translateX(-15rpx) rotate(-3deg) scale(0.95); }
+  10%, 20%, 30%, 40%, 50% { transform: translateX(15rpx) rotate(3deg) scale(1.05); }
+  55% { transform: translateX(-10rpx) rotate(-2deg) scale(0.98); }
+  60% { transform: translateX(10rpx) rotate(2deg) scale(1.02); }
+  65% { transform: translateX(-8rpx) rotate(-1deg) scale(0.99); }
+  70% { transform: translateX(8rpx) rotate(1deg) scale(1.01); }
+  75% { transform: translateX(-5rpx) rotate(-0.5deg) scale(0.995); }
+  80% { transform: translateX(5rpx) rotate(0.5deg) scale(1.005); }
+  85% { transform: translateX(-3rpx) rotate(0deg) scale(0.998); }
+  90% { transform: translateX(3rpx) rotate(0deg) scale(1.002); }
+  95% { transform: translateX(0) rotate(0deg) scale(1); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fadeIn 0.7s ease-out forwards;
+}
+
+.animate-bounce-in {
+  animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.animate-shake {
+  animation: shake 0.15s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.animate-shake-strong {
+  animation: shakeStrong 0.3s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.animate-rumble {
+  animation: rumble 0.2s linear infinite;
+}
+
+.animate-rumble-fast {
+  animation: rumbleFast 0.1s linear infinite;
+}
+

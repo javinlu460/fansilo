@@ -1,0 +1,17 @@
+{
+  "name": "flowstate-miniprogram",
+  "version": "1.0.0",
+  "description": "烦恼粉碎机 - 微信小程序版",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "miniprogram",
+    "wechat",
+    "stress-relief"
+  ],
+  "author": "",
+  "license": "MIT"
+}
+

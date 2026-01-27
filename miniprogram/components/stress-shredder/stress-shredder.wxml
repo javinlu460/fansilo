@@ -1,0 +1,143 @@
+<!--components/stress-shredder/stress-shredder.wxml-->
+<view class="stress-shredder {{bgClass}}">
+  <!-- Canvas 背景 -->
+  <view class="canvas-container">
+    <canvas 
+      canvas-id="particleCanvas" 
+      class="canvas"
+      bindtouchstart="onCanvasTouch"
+      bindtouchmove="onCanvasTouch"
+      bindtouchend="onCanvasTouchEnd"
+    ></canvas>
+  </view>
+
+  <view class="content">
+    <!-- 交互区域 -->
+    <view class="interaction-area">
+      <!-- 未就绪状态：输入表单 -->
+      <view wx:if="{{!isReady}}" class="input-form animate-fade-in-up">
+        <view class="form-header">
+          <text class="title">烦恼粉碎机</text>
+          <text class="subtitle">选择此刻的情绪，然后写下你的烦恼</text>
+        </view>
+
+        <!-- 情绪选择器 -->
+        <view class="emotion-selector">
+          <view 
+            wx:for="{{emotionList}}" 
+            wx:key="type"
+            class="emotion-btn {{selectedEmotion === item.type ? 'active' : ''}}"
+            style="{{selectedEmotion === item.type ? 'border-color: ' + item.colors[1] + ';' : ''}}"
+            bindtap="selectEmotion"
+            data-emotion="{{item.type}}"
+          >
+            <text class="emotion-icon">{{item.icon}}</text>
+            <text class="emotion-label">{{item.label}}</text>
+          </view>
+        </view>
+
+        <!-- 输入框 -->
+        <textarea 
+          class="input-textarea"
+          value="{{input}}"
+          bindinput="onInputChange"
+          placeholder="这一刻在烦恼什么？写下来..."
+          maxlength="200"
+        />
+
+        <!-- 提交按钮 -->
+        <button 
+          class="submit-btn {{selectedEmotion}}-btn {{canSubmit ? '' : 'disabled'}}"
+          disabled="{{!canSubmit}}"
+          bindtap="handleSubmit"
+        >
+          具象化烦恼
+        </button>
+      </view>
+
+      <!-- 就绪状态：烦恼盒子 -->
+      <view wx:if="{{isReady}}" class="stress-box-container">
+        <!-- 背景光晕效果 -->
+        <view class="box-glow {{selectedEmotion}}-glow {{isCharging ? 'glow-pulse' : ''}}"></view>
+        
+        <!-- 点击波纹效果 -->
+        <view wx:if="{{showRipple}}" class="ripple-effect" style="{{rippleStyle}}"></view>
+        
+        <view 
+          id="stress-box"
+          class="stress-box {{selectedEmotion}}-box {{isCharging ? 'animate-rumble-fast charge-active' : ''}} {{shake ? 'animate-shake-strong' : ''}} {{pressed ? 'pressed' : ''}} {{isFloating ? 'floating-away' : ''}}"
+          style="{{boxStyle}}"
+          bindtouchstart="handleTouchStart"
+          bindtouchend="handleTouchEnd"
+          bindtouchcancel="handleTouchEnd"
+        >
+          <!-- 内部光效 -->
+          <view class="box-inner-glow {{selectedEmotion}}-inner-glow"></view>
+          
+          <text class="stress-text">{{input}}</text>
+          
+          <!-- 操作提示 -->
+          <view class="instruction">
+            <text>{{currentInstruction}}</text>
+          </view>
+
+          <!-- 裂纹覆盖层（愤怒模式） -->
+          <view 
+            wx:for="{{cracks}}" 
+            wx:key="id"
+            class="crack-overlay"
+            style="top: {{item.y - (item.size || 60)}}px; left: {{item.x - (item.size || 60)}}px; width: {{(item.size || 120) * 2}}rpx; height: {{(item.size || 120) * 2}}rpx; transform: rotate({{item.r}}deg); opacity: {{item.opacity || 1}};"
+          >
+            <svg class="crack-svg" viewBox="0 0 100 100">
+              <path d="M50 50 L20 20 M50 50 L80 10 M50 50 L50 90 M50 50 L10 50 M50 50 L90 80" stroke="#1e293b" stroke-width="{{item.size ? (item.size / 40) : 3}}" fill="none"/>
+            </svg>
+          </view>
+
+          <!-- 充能进度条（焦虑模式） -->
+          <view wx:if="{{isCharging}}" class="charge-progress">
+            <view class="charge-bar {{selectedEmotion}}-charge-bar" style="width: {{chargeProgress}}%"></view>
+            <view class="charge-shine" style="left: {{chargeProgress > 0 ? chargeProgress : 0}}%"></view>
+          </view>
+          
+          <!-- 闪光效果 -->
+          <view wx:if="{{showFlash}}" class="flash-effect"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 历史记录区域 -->
+    <view class="history-area">
+      <!-- 分享浮标 -->
+      <button class="share-fab" open-type="share">
+        <text class="share-icon">✨</text>
+        <text class="share-label">分享</text>
+      </button>
+
+      <view class="history-panel">
+        <view class="history-header">
+          <text class="history-title">🗑️ 心灵废纸篓</text>
+        </view>
+        
+        <scroll-view class="history-list no-scrollbar" scroll-y>
+          <view wx:if="{{history.length === 0}}" class="empty-history">
+            <text>这里空空如也</text>
+            <text class="empty-subtitle">就像你此刻的心情一样轻盈</text>
+          </view>
+          
+          <view wx:for="{{history}}" wx:key="id" class="history-item animate-fade-in">
+            <view class="item-header">
+              <text class="emotion-tag">{{item.emotionLabel}}</text>
+              <text class="item-text">{{item.text}}</text>
+            </view>
+            <view wx:if="{{item.wisdom}}" class="wisdom-box">
+              <text class="wisdom-icon">🍃</text>
+              <text class="wisdom-text">{{item.wisdom}}</text>
+            </view>
+            <view wx:else class="wisdom-loading"></view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </view>
+</view>
+

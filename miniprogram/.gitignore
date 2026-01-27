@@ -1,0 +1,19 @@
+# 微信小程序
+project.private.config.json
+node_modules/
+.DS_Store
+
+# 日志文件
+*.log
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 临时文件
+*.tmp
+*.temp
+

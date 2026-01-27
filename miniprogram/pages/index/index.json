@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "stress-shredder": "../../components/stress-shredder/stress-shredder"
+  },
+  "navigationBarTitleText": "烦恼粉碎机"
+}
+
