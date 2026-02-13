@@ -11,6 +11,9 @@
     </view>
   </view>
 
+  <!-- 间隔区域 -->
+  <view class="spacing-area"></view>
+
   <!-- 统计信息 -->
   <view class="stats-section">
     <view class="stat-item">
