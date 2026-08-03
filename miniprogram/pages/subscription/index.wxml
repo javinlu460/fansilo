@@ -1,0 +1,88 @@
+<!--pages/subscription/index.wxml-->
+<view class="subscription-container">
+  <!-- 顶部 banner -->
+  <view class="sub-banner">
+    <text class="banner-title">解压会员</text>
+    <text class="banner-subtitle">解锁全部高级功能，让解压更高效</text>
+  </view>
+
+  <!-- 当前订阅状态（已订阅时显示） -->
+  <view wx:if="{{subscription.status === 'active'}}" class="current-sub-card">
+    <view class="current-sub-header">
+      <text class="current-sub-label">当前订阅</text>
+      <view class="current-sub-badge">
+        <text class="current-sub-badge-text">生效中</text>
+      </view>
+    </view>
+    <view class="current-sub-info">
+      <text class="current-sub-plan">{{subscription.planName}}</text>
+      <text class="current-sub-days">剩余 {{subscription.daysLeft}} 天</text>
+    </view>
+  </view>
+
+  <!-- 套餐选择 -->
+  <view class="plans-section">
+    <text class="section-title">选择套餐</text>
+    <view class="plans-grid">
+      <view
+        wx:for="{{plans}}"
+        wx:key="id"
+        class="plan-card {{item.selected ? 'selected' : ''}}"
+        bindtap="onSelectPlan"
+        data-id="{{item.id}}"
+      >
+        <!-- 推荐标签 -->
+        <view wx:if="{{item.id === 'yearly'}}" class="recommend-tag">
+          <text class="recommend-tag-text">最划算</text>
+        </view>
+
+        <text class="plan-name">{{item.name}}</text>
+        <view class="plan-price">
+          <text class="price-symbol">¥</text>
+          <text class="price-amount">{{item.priceYuan}}</text>
+        </view>
+        <text class="plan-daily">约 ¥{{item.dailyPrice}}/天</text>
+        <text class="plan-desc">{{item.description}}</text>
+
+        <!-- 选中标记 -->
+        <view wx:if="{{item.selected}}" class="selected-check">✓</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 会员特权 -->
+  <view class="privileges-section">
+    <text class="section-title">会员专属特权</text>
+    <view class="privileges-list">
+      <view class="privilege-card" wx:for="{{privileges}}" wx:key="title">
+        <view class="privilege-icon-wrap">
+          <text class="privilege-icon">{{item.icon}}</text>
+        </view>
+        <view class="privilege-info">
+          <text class="privilege-title">{{item.title}}</text>
+          <text class="privilege-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作区 -->
+  <view class="bottom-action">
+    <view class="selected-plan-info">
+      <text class="selected-plan-name" wx:for="{{plans}}" wx:key="id" wx:if="{{item.selected}}">{{item.name}}</text>
+      <text class="selected-plan-price" wx:for="{{plans}}" wx:key="id" wx:if="{{item.selected}}">¥{{item.priceYuan}}</text>
+    </view>
+    <view class="subscribe-btn {{paying ? 'disabled' : ''}}" bindtap="onSubscribe">
+      <text class="subscribe-btn-text">{{paying ? '支付中...' : '立即订阅'}}</text>
+    </view>
+    <view class="restore-link" bindtap="onRestore">
+      <text class="restore-link-text">恢复购买</text>
+    </view>
+  </view>
+
+  <!-- 协议说明 -->
+  <view class="agreement-section">
+    <text class="agreement-text">订阅即表示同意《用户协议》和《隐私政策》</text>
+    <text class="agreement-note">自动续费可随时取消，到期后不再扣费</text>
+  </view>
+</view>

@@ -33,10 +33,29 @@
   gap: 12rpx;
 }
 
+.nickname-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
 .nickname {
   font-size: 40rpx;
   font-weight: bold;
   color: #fff;
+}
+
+/* VIP 标识 */
+.vip-badge {
+  background: linear-gradient(135deg, #ffd700, #ffb700);
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.vip-badge-text {
+  font-size: 22rpx;
+  font-weight: bold;
+  color: #7c3e00;
 }
 
 .desc {
@@ -87,7 +106,157 @@
   background-color: #e5e7eb;
 }
 
-/* 功能列表 */
+/* ===== 订阅卡片 ===== */
+.subscription-card {
+  margin: 0 30rpx 40rpx;
+  border-radius: 20rpx;
+  padding: 36rpx;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.subscription-card.active {
+  background: linear-gradient(135deg, #fdf6e3 0%, #fef9ed 100%);
+  border: 2rpx solid #ffd700;
+}
+
+.subscription-card.inactive {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.sub-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28rpx;
+}
+
+.sub-card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.subscription-card.active .sub-card-title {
+  color: #7c3e00;
+}
+
+.subscription-card.inactive .sub-card-title {
+  color: #fff;
+}
+
+.sub-status-active,
+.sub-status-inactive {
+  padding: 6rpx 20rpx;
+  border-radius: 30rpx;
+}
+
+.sub-status-active {
+  background-color: #10b981;
+}
+
+.sub-status-inactive {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.sub-status-text {
+  font-size: 22rpx;
+  color: #fff;
+  font-weight: 500;
+}
+
+.sub-card-body {
+  margin-bottom: 28rpx;
+}
+
+/* 已订阅信息行 */
+.sub-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12rpx 0;
+}
+
+.sub-info-label {
+  font-size: 28rpx;
+  color: #92700a;
+}
+
+.sub-info-value {
+  font-size: 28rpx;
+  color: #4b2f00;
+  font-weight: 500;
+}
+
+.sub-info-value.highlight {
+  color: #d97706;
+  font-weight: bold;
+  font-size: 32rpx;
+}
+
+/* 未订阅描述 */
+.sub-desc {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  margin-bottom: 24rpx;
+  display: block;
+}
+
+/* 特权图标行 */
+.sub-privileges {
+  display: flex;
+  justify-content: space-around;
+  gap: 10rpx;
+}
+
+.privilege-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  flex: 1;
+}
+
+.privilege-icon {
+  font-size: 40rpx;
+}
+
+.privilege-text {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* 订阅按钮区 */
+.sub-card-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.sub-btn {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.primary-btn {
+  background: #fff;
+  color: #667eea;
+  font-weight: bold;
+}
+
+.renew-btn {
+  background: #ffd700;
+  color: #7c3e00;
+}
+
+.cancel-btn {
+  background: rgba(0, 0, 0, 0.06);
+  color: #92700a;
+}
+
+/* ===== 功能列表 ===== */
 .menu-section {
   margin: 0 30rpx 30rpx;
   background-color: #fff;
@@ -132,4 +301,22 @@
   font-size: 48rpx;
   color: #d1d5db;
   font-weight: 300;
+}
+
+/* 订阅管理右侧信息 */
+.menu-right-info {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.menu-sub-active {
+  font-size: 24rpx;
+  color: #d97706;
+  font-weight: 500;
+}
+
+.menu-sub-none {
+  font-size: 24rpx;
+  color: #9ca3af;
 }

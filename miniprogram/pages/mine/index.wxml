@@ -5,7 +5,13 @@
     <view class="user-info">
       <image class="avatar" src="{{userInfo.avatarUrl || '/assets/default-avatar.png'}}" mode="aspectFill"></image>
       <view class="user-details">
-        <text class="nickname">{{userInfo.nickName || '点击登录'}}</text>
+        <view class="nickname-row">
+          <text class="nickname">{{userInfo.nickName || '点击登录'}}</text>
+          <!-- 会员标识 -->
+          <view wx:if="{{subscription.status === 'active'}}" class="vip-badge">
+            <text class="vip-badge-text">VIP</text>
+          </view>
+        </view>
         <text class="desc">{{userInfo.desc || '让烦恼随风而去 🍃'}}</text>
       </view>
     </view>
@@ -32,6 +38,67 @@
     </view>
   </view>
 
+  <!-- 订阅状态卡片 -->
+  <view class="subscription-card {{subscription.status === 'active' ? 'active' : 'inactive'}}">
+    <view class="sub-card-header">
+      <text class="sub-card-title">
+        {{subscription.status === 'active' ? '✨ 会员订阅' : '💎 解压会员'}}
+      </text>
+      <view wx:if="{{subscription.status === 'active'}}" class="sub-status-active">
+        <text class="sub-status-text">生效中</text>
+      </view>
+      <view wx:else class="sub-status-inactive">
+        <text class="sub-status-text">未订阅</text>
+      </view>
+    </view>
+
+    <!-- 已订阅状态 -->
+    <block wx:if="{{subscription.status === 'active'}}">
+      <view class="sub-card-body">
+        <view class="sub-info-row">
+          <text class="sub-info-label">当前套餐</text>
+          <text class="sub-info-value">{{subscription.planName}}</text>
+        </view>
+        <view class="sub-info-row">
+          <text class="sub-info-label">剩余天数</text>
+          <text class="sub-info-value highlight">{{subscription.daysLeft}} 天</text>
+        </view>
+      </view>
+      <view class="sub-card-actions">
+        <view class="sub-btn renew-btn" bindtap="onRenew">续费/升级</view>
+        <view class="sub-btn cancel-btn" bindtap="onCancelSub">取消订阅</view>
+      </view>
+    </block>
+
+    <!-- 未订阅状态 -->
+    <block wx:else>
+      <view class="sub-card-body">
+        <text class="sub-desc">开通会员，解锁无限粉碎次数、高级治愈语录等专属特权</text>
+        <view class="sub-privileges">
+          <view class="privilege-item">
+            <text class="privilege-icon">✨</text>
+            <text class="privilege-text">无限粉碎</text>
+          </view>
+          <view class="privilege-item">
+            <text class="privilege-icon">🌿</text>
+            <text class="privilege-text">高级语录</text>
+          </view>
+          <view class="privilege-item">
+            <text class="privilege-icon">📊</text>
+            <text class="privilege-text">数据统计</text>
+          </view>
+          <view class="privilege-item">
+            <text class="privilege-icon">🎨</text>
+            <text class="privilege-text">专属皮肤</text>
+          </view>
+        </view>
+      </view>
+      <view class="sub-card-actions">
+        <view class="sub-btn primary-btn" bindtap="onSubscription">立即开通</view>
+      </view>
+    </block>
+  </view>
+
   <!-- 功能列表 -->
   <view class="menu-section">
     <view class="menu-item" bindtap="onMyRecords">
@@ -41,7 +108,19 @@
       </view>
       <text class="menu-arrow">›</text>
     </view>
-    
+
+    <view class="menu-item" bindtap="onSubscription">
+      <view class="menu-left">
+        <text class="menu-icon">💎</text>
+        <text class="menu-title">订阅管理</text>
+      </view>
+      <view class="menu-right-info">
+        <text wx:if="{{subscription.status === 'active'}}" class="menu-sub-active">{{subscription.planName}} · {{subscription.daysLeft}}天</text>
+        <text wx:else class="menu-sub-none">未订阅</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+
     <view class="menu-item" bindtap="onMyFavorites">
       <view class="menu-left">
         <text class="menu-icon">⭐</text>
@@ -49,7 +128,7 @@
       </view>
       <text class="menu-arrow">›</text>
     </view>
-    
+
     <view class="menu-item" bindtap="onSettings">
       <view class="menu-left">
         <text class="menu-icon">⚙️</text>
@@ -68,7 +147,7 @@
       </view>
       <text class="menu-arrow">›</text>
     </view>
-    
+
     <view class="menu-item" bindtap="onFeedback">
       <view class="menu-left">
         <text class="menu-icon">💬</text>

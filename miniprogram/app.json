@@ -1,7 +1,10 @@
 {
+  "cloud": true,
   "pages": [
     "pages/index/index",
-    "pages/mine/index"
+    "pages/mine/index",
+    "pages/records/index",
+    "pages/subscription/index"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -27,7 +30,6 @@
     ]
   },
   "style": "v2",
-  "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "sitemapLocation": "sitemap.json"
 }
 
