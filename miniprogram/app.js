@@ -1,22 +1,77 @@
+// app.js
+const api = require('./services/apiService');
+
 App({
   onLaunch() {
-    // 初始化云开发环境
-    if (!wx.cloud) {
-      console.error('请使用 2.2.3 或以上的基础库以使用云能力');
-    } else {
-      wx.cloud.init({
-        // env 参数说明：
-        // env 参数决定接下来小程序的云函数、云存储、云数据库等云开发能力的默认环境
-        // 请填写您的云开发环境 ID，可在微信开发者工具 - 云开发控制台查看
-        env: 'your-env-id', // TODO: 替换为您的云开发环境 ID
-        traceUser: true // 是否在将用户访问记录到用户管理中
-      });
-      console.log('云开发环境初始化完成');
-    }
+    // 自动登录
+    this.login();
   },
+
+  /**
+   * 微信登录流程
+   * 1. 调用 wx.login() 获取 code
+   * 2. 将 code 发送到后端换取 JWT Token
+   * 3. 保存 Token 和用户信息到本地缓存
+   * @returns {Promise<Object>} 登录结果
+   */
+  login() {
+    return new Promise((resolve, reject) => {
+      wx.login({
+        success: (loginRes) => {
+          if (!loginRes.code) {
+            console.error('[app] wx.login 失败', loginRes);
+            reject(new Error('wx.login 失败'));
+            return;
+          }
+
+          api.login(loginRes.code)
+            .then(res => {
+              const data = res.data;
+              // 保存 Token
+              wx.setStorageSync('token', data.token);
+              // 保存用户信息
+              const userInfo = {
+                userId: data.userId,
+                nickName: data.nickName,
+                avatarUrl: data.avatarUrl
+              };
+              wx.setStorageSync('userInfo', userInfo);
+              this.globalData.userInfo = userInfo;
+              console.log('[app] 登录成功, userId:', data.userId);
+              resolve(data);
+            })
+            .catch(err => {
+              console.error('[app] 登录失败', err);
+              reject(err);
+            });
+        },
+        fail: (err) => {
+          console.error('[app] wx.login 调用失败', err);
+          reject(err);
+        }
+      });
+    });
+  },
+
+  /**
+   * 获取当前登录用户信息（优先从缓存读取）
+   */
+  getUserInfo() {
+    if (this.globalData.userInfo) {
+      return this.globalData.userInfo;
+    }
+    return wx.getStorageSync('userInfo') || null;
+  },
+
+  /**
+   * 检查是否已登录
+   */
+  isLoggedIn() {
+    return !!wx.getStorageSync('token');
+  },
+
   globalData: {
-    // 用户订阅状态缓存
+    userInfo: null,
     subscriptionStatus: null
   }
 });
-

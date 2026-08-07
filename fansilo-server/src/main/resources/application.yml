@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 3000
   servlet:
     context-path: /api
 
@@ -8,9 +8,9 @@ spring:
     name: fansilo-server
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/fansilo?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: root123
+    url: jdbc:mysql://192.168.100.9:3306/fansilo?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: hnsm
+    password: Rm8W4dc19c
     hikari:
       minimum-idle: 5
       maximum-pool-size: 20
@@ -34,3 +34,24 @@ mybatis-plus:
 logging:
   level:
     com.fansilo.server: debug
+
+# 微信小程序配置
+wechat:
+  miniapp:
+    appid: wx0658e134a92a70d6          # TODO: 替换为你的小程序 AppID
+    secret: c6ece265204fda8c8e8a286c91f05a0b        # TODO: 替换为你的小程序 AppSecret
+    # 微信登录 code2Session 接口地址（一般不需要改）
+    code2session-url: https://api.weixin.qq.com/sns/jscode2session
+  pay:
+    mch-id: your-mch-id              # TODO: 替换为你的商户号
+    api-key: your-api-key            # TODO: 替换为你的 APIv3 密钥
+    cert-serial-no: your-cert-serial-no  # TODO: 替换为证书序列号
+    private-key-path: /path/to/apiclient_key.pem  # TODO: 替换为商户私钥文件路径
+    notify-url: https://javinlu.natapp4.cc/api/pay/notify  # 支付回调地址
+
+# JWT 配置
+jwt:
+  secret: fansilo-jwt-secret-key-2026-very-long-secret-for-hs256
+  expiration: 604800   # Token 有效期（秒），默认 7 天
+  header: Authorization
+  prefix: "Bearer "

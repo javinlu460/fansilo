@@ -35,14 +35,24 @@ Page({
       ]);
 
       if (plansRes.status === 'fulfilled' && plansRes.value.data) {
-        const { plans = [], privileges = [] } = plansRes.value.data;
+        const plans = plansRes.value.data;
         this.setData({
-          plans: plans.map(p => ({
-            ...p,
-            selected: p.id === this.data.selectedPlan,
-            dailyPrice: (parseFloat(p.priceYuan) / p.duration).toFixed(2)
+          plans: plans.map((p, index) => ({
+            id: p.planType,
+            name: p.planName,
+            priceYuan: (p.price / 100).toFixed(2),
+            originalPriceYuan: p.originalPrice ? (p.originalPrice / 100).toFixed(2) : '',
+            duration: p.durationDays,
+            description: p.description || '',
+            selected: index === 0, // 默认选中第一个
+            dailyPrice: (p.price / 100 / p.durationDays).toFixed(2)
           })),
-          privileges
+          privileges: [
+            { icon: '✨', title: '无限粉碎', desc: '不限次数粉碎烦恼' },
+            { icon: '🌿', title: '高级语录', desc: '解锁更多治愈语录' },
+            { icon: '📊', title: '数据统计', desc: '查看详细使用数据' },
+            { icon: '🎨', title: '专属皮肤', desc: '会员专属主题皮肤' }
+          ]
         });
       }
 

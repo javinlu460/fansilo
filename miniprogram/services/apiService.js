@@ -1,33 +1,89 @@
 // services/apiService.js
-// 前端云函数调用封装层
+// 对接 Java 后端 HTTP 接口
+
+// ===== 配置 =====
+const BASE_URL = 'https://javinlu.natapp4.cc/api';
 
 /**
- * 通用云函数调用封装
- * @param {string} name - 云函数名称
- * @param {Object} data - 调用参数
- * @returns {Promise<Object>}
+ * 通用 HTTP 请求封装（自动携带 Token）
+ * @param {string} method - GET / POST
+ * @param {string} url - 接口路径（不含 BASE_URL）
+ * @param {Object} data - 请求参数
+ * @returns {Promise<Object>} 后端返回的 data 字段
  */
-function callCloud(name, data) {
+function request(method, url, data) {
   return new Promise((resolve, reject) => {
-    wx.cloud.callFunction({
-      name,
-      data,
+    const token = wx.getStorageSync('token');
+    const header = {
+      'Content-Type': 'application/json'
+    };
+    if (token) {
+      header['Authorization'] = 'Bearer ' + token;
+    }
+
+    wx.request({
+      url: BASE_URL + url,
+      method: method,
+      data: data,
+      header: header,
       success(res) {
-        if (res.result && res.result.code === 0) {
-          resolve(res.result);
+        if (res.statusCode === 200 && res.data && res.data.code === 0) {
+          resolve(res.data);
+        } else if (res.statusCode === 401) {
+          // Token 过期，重新登录
+          console.warn('[apiService] Token 过期，重新登录');
+          wx.removeStorageSync('token');
+          wx.removeStorageSync('userInfo');
+          // 触发重新登录
+          if (typeof getApp().login === 'function') {
+            getApp().login().then(() => {
+              // 登录成功后重试原请求
+              return request(method, url, data).then(resolve).catch(reject);
+            }).catch(reject);
+          } else {
+            reject(new Error('登录已过期，请重新进入小程序'));
+          }
         } else {
-          const msg = (res.result && res.result.message) || '请求失败';
+          const msg = (res.data && res.data.message) || '请求失败';
           wx.showToast({ title: msg, icon: 'none', duration: 2000 });
           reject(new Error(msg));
         }
       },
       fail(err) {
-        console.error(`[apiService] 调用云函数 ${name} 失败:`, err);
+        console.error(`[apiService] ${method} ${url} 失败:`, err);
         wx.showToast({ title: '网络异常，请重试', icon: 'none' });
         reject(err);
       }
     });
   });
+}
+
+// ===== 用户相关接口 =====
+
+/**
+ * 微信登录
+ * @param {string} code - wx.login 获取的临时凭证
+ * @returns {Promise<Object>} { code, data: { token, userId, nickName, avatarUrl } }
+ */
+function login(code) {
+  return request('POST', '/user/login', { code });
+}
+
+/**
+ * 获取当前用户信息
+ * @returns {Promise<Object>}
+ */
+function getUserInfo() {
+  return request('GET', '/user/info');
+}
+
+/**
+ * 更新用户信息
+ * @param {Object} info - { nickName, avatarUrl }
+ * @returns {Promise<Object>}
+ */
+function updateUserInfo(info) {
+  return request('POST', '/user/update', info);
 }
 
 // ===== 记录相关接口 =====
@@ -38,13 +94,10 @@ function callCloud(name, data) {
  * @returns {Promise<Object>} { code, data: { _id } }
  */
 function addRecord(record) {
-  return callCloud('records', {
-    action: 'add',
-    data: {
-      stressText: record.stressText,
-      emotion: record.emotion,
-      wisdom: record.wisdom || ''
-    }
+  return request('POST', '/records/add', {
+    stressText: record.stressText,
+    emotion: record.emotion,
+    wisdom: record.wisdom || ''
   });
 }
 
@@ -55,22 +108,16 @@ function addRecord(record) {
  * @returns {Promise<Object>} { code, data: { list, total, page, pageSize, hasMore } }
  */
 function getRecords(page = 1, pageSize = 20) {
-  return callCloud('records', {
-    action: 'list',
-    data: { page, pageSize }
-  });
+  return request('GET', `/records/list?page=${page}&pageSize=${pageSize}`);
 }
 
 /**
  * 删除指定记录
- * @param {string} recordId - 记录 ID
+ * @param {number} recordId - 记录 ID
  * @returns {Promise<Object>}
  */
 function deleteRecord(recordId) {
-  return callCloud('records', {
-    action: 'delete',
-    data: { recordId }
-  });
+  return request('POST', '/records/delete', { recordId });
 }
 
 /**
@@ -78,9 +125,7 @@ function deleteRecord(recordId) {
  * @returns {Promise<Object>} { code, data: { totalShredded, daysUsed, totalRelief, todayCount } }
  */
 function getStats() {
-  return callCloud('records', {
-    action: 'stats'
-  });
+  return request('GET', '/records/stats');
 }
 
 // ===== 订阅相关接口 =====
@@ -90,31 +135,24 @@ function getStats() {
  * @returns {Promise<Object>} { code, data: { status, planType, planName, expireAt, daysLeft } }
  */
 function checkSubscription() {
-  return callCloud('subscription', {
-    action: 'check'
-  });
+  return request('GET', '/subscription/check');
 }
 
 /**
  * 获取套餐列表和会员特权
- * @returns {Promise<Object>} { code, data: { plans, privileges } }
+ * @returns {Promise<Object>} { code, data: plans[] }
  */
 function getPlans() {
-  return callCloud('subscription', {
-    action: 'getPlans'
-  });
+  return request('GET', '/subscription/getPlans');
 }
 
 /**
- * 创建订阅订单（调起微信支付）
+ * 创建订阅订单
  * @param {string} planType - 套餐类型：monthly | quarterly | yearly
- * @returns {Promise<Object>} 支付参数（用于 wx.requestPayment）
+ * @returns {Promise<Object>} 支付参数
  */
 function createSubscriptionOrder(planType) {
-  return callCloud('subscription', {
-    action: 'createOrder',
-    data: { planType }
-  });
+  return request('POST', '/subscription/createOrder', { planType });
 }
 
 /**
@@ -122,9 +160,7 @@ function createSubscriptionOrder(planType) {
  * @returns {Promise<Object>}
  */
 function cancelSubscription() {
-  return callCloud('subscription', {
-    action: 'cancel'
-  });
+  return request('POST', '/subscription/cancel');
 }
 
 /**
@@ -157,10 +193,16 @@ function requestPayment(payParams) {
 }
 
 module.exports = {
+  // 用户
+  login,
+  getUserInfo,
+  updateUserInfo,
+  // 记录
   addRecord,
   getRecords,
   deleteRecord,
   getStats,
+  // 订阅
   checkSubscription,
   getPlans,
   createSubscriptionOrder,

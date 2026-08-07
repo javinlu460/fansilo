@@ -27,4 +27,13 @@ public interface SubscriptionService extends IService<UserSubscription> {
      * 取消订阅
      */
     void cancelSubscription(Long userId);
+
+    /**
+     * 处理微信支付成功回调
+     * 更新订单状态和订阅状态
+     *
+     * @param orderNo       商户订单号
+     * @param transactionId 微信支付流水号
+     */
+    void handlePaySuccess(String orderNo, String transactionId);
 }

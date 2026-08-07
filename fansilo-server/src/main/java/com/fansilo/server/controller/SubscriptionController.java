@@ -2,6 +2,7 @@ package com.fansilo.server.controller;
 
 import com.fansilo.server.common.Result;
 import com.fansilo.server.service.SubscriptionService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,8 +24,8 @@ public class SubscriptionController {
      * GET /api/subscription/check
      */
     @GetMapping("/check")
-    public Result<Map<String, Object>> checkSubscription() {
-        Long userId = getUserIdFromHeader();
+    public Result<Map<String, Object>> checkSubscription(HttpServletRequest request) {
+        Long userId = getUserId(request);
         Map<String, Object> data = subscriptionService.checkSubscription(userId);
         return Result.ok(data);
     }
@@ -44,8 +45,8 @@ public class SubscriptionController {
      * POST /api/subscription/createOrder
      */
     @PostMapping("/createOrder")
-    public Result<Map<String, Object>> createOrder(@RequestBody Map<String, String> params) {
-        Long userId = getUserIdFromHeader();
+    public Result<Map<String, Object>> createOrder(HttpServletRequest request, @RequestBody Map<String, String> params) {
+        Long userId = getUserId(request);
         String planType = params.get("planType");
 
         Map<String, Object> payParams = subscriptionService.createOrder(userId, planType);
@@ -57,14 +58,17 @@ public class SubscriptionController {
      * POST /api/subscription/cancel
      */
     @PostMapping("/cancel")
-    public Result<Void> cancelSubscription() {
-        Long userId = getUserIdFromHeader();
+    public Result<Void> cancelSubscription(HttpServletRequest request) {
+        Long userId = getUserId(request);
         subscriptionService.cancelSubscription(userId);
         return Result.ok();
     }
 
-    private Long getUserIdFromHeader() {
-        // TODO: 实际项目中应从 JWT Token 或微信登录态中获取用户ID
-        return 1L;
+    /**
+     * 从 request attribute 中获取当前登录用户ID
+     * （由 JwtInterceptor 设置）
+     */
+    private Long getUserId(HttpServletRequest request) {
+        return (Long) request.getAttribute("userId");
     }
 }

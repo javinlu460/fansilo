@@ -30,6 +30,7 @@ Page({
 
   onShow() {
     // 每次显示页面时刷新数据
+    this.loadUserInfo();
     this.loadAllData();
   },
 
@@ -94,9 +95,17 @@ Page({
 
   // 加载用户信息
   loadUserInfo() {
-    const userInfo = wx.getStorageSync('userInfo');
+    // 优先从 app.globalData 获取，其次从本地缓存
+    const app = getApp();
+    const userInfo = app.getUserInfo() || wx.getStorageSync('userInfo');
     if (userInfo) {
-      this.setData({ userInfo });
+      this.setData({
+        userInfo: {
+          avatarUrl: userInfo.avatarUrl || '',
+          nickName: userInfo.nickName || '游客',
+          desc: '让烦恼随风而去 🍃'
+        }
+      });
     }
   },
 

@@ -59,7 +59,7 @@ Page({
         ...item,
         emotionLabel: emotionMap[item.emotion] || item.emotion,
         emotionColor: this.data.emotionColorMap[item.emotion] || '#667eea',
-        timeStr: this.formatTime(item.createdAt)
+        timeStr: this.formatTime(item.createTime || item.createdAt)
       }));
 
       if (this.data.page === 1) {
@@ -112,8 +112,10 @@ Page({
   },
 
   // 格式化时间
-  formatTime(createdAt) {
-    const date = new Date(createdAt);
+  formatTime(timeStr) {
+    if (!timeStr) return '';
+    const date = new Date(timeStr);
+    if (isNaN(date.getTime())) return '';
     const now = new Date();
     const diffMs = now - date;
     const diffMin = Math.floor(diffMs / 60000);

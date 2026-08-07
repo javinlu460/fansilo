@@ -3,6 +3,7 @@ package com.fansilo.server.controller;
 import com.fansilo.server.common.Result;
 import com.fansilo.server.entity.ShredRecord;
 import com.fansilo.server.service.RecordService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,8 +24,8 @@ public class RecordController {
      * POST /api/records/add
      */
     @PostMapping("/add")
-    public Result<Map<String, Object>> addRecord(@RequestBody Map<String, String> params) {
-        Long userId = getUserIdFromHeader();
+    public Result<Map<String, Object>> addRecord(HttpServletRequest request, @RequestBody Map<String, String> params) {
+        Long userId = getUserId(request);
         String stressText = params.get("stressText");
         String emotion = params.get("emotion");
         String wisdom = params.get("wisdom");
@@ -41,9 +42,10 @@ public class RecordController {
      */
     @GetMapping("/list")
     public Result<Map<String, Object>> getRecords(
+            HttpServletRequest request,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
-        Long userId = getUserIdFromHeader();
+        Long userId = getUserId(request);
 
         var pageResult = recordService.getRecords(userId, page, pageSize);
 
@@ -62,8 +64,8 @@ public class RecordController {
      * POST /api/records/delete
      */
     @PostMapping("/delete")
-    public Result<Void> deleteRecord(@RequestBody Map<String, Long> params) {
-        Long userId = getUserIdFromHeader();
+    public Result<Void> deleteRecord(HttpServletRequest request, @RequestBody Map<String, Long> params) {
+        Long userId = getUserId(request);
         Long recordId = params.get("recordId");
 
         recordService.deleteRecord(userId, recordId);
@@ -75,22 +77,17 @@ public class RecordController {
      * GET /api/records/stats
      */
     @GetMapping("/stats")
-    public Result<Map<String, Object>> getStats() {
-        Long userId = getUserIdFromHeader();
+    public Result<Map<String, Object>> getStats(HttpServletRequest request) {
+        Long userId = getUserId(request);
         Map<String, Object> stats = recordService.getStats(userId);
         return Result.ok(stats);
     }
 
     /**
-     * 从请求头获取用户ID（简化版，实际应通过 JWT 或微信登录获取）
+     * 从 request attribute 中获取当前登录用户ID
+     * （由 JwtInterceptor 设置）
      */
-    private Long getUserIdFromHeader() {
-        // TODO: 实际项目中应从 JWT Token 或微信登录态中获取用户ID
-        // 这里简化处理，从请求头获取，默认返回 1
-        String userIdStr = null; // 实际应从 HttpServletRequest 中获取
-        if (userIdStr != null) {
-            return Long.parseLong(userIdStr);
-        }
-        return 1L; // 默认测试用户
+    private Long getUserId(HttpServletRequest request) {
+        return (Long) request.getAttribute("userId");
     }
 }

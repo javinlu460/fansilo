@@ -12,7 +12,9 @@ import com.fansilo.server.mapper.SubscriptionPlanMapper;
 import com.fansilo.server.mapper.SysUserMapper;
 import com.fansilo.server.mapper.UserSubscriptionMapper;
 import com.fansilo.server.service.SubscriptionService;
+import com.fansilo.server.service.WechatPayService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SubscriptionServiceImpl extends ServiceImpl<UserSubscriptionMapper, UserSubscription> implements SubscriptionService {
@@ -27,6 +30,7 @@ public class SubscriptionServiceImpl extends ServiceImpl<UserSubscriptionMapper,
     private final SubscriptionPlanMapper planMapper;
     private final PayOrderMapper payOrderMapper;
     private final SysUserMapper sysUserMapper;
+    private final WechatPayService wechatPayService;
 
     @Override
     public Map<String, Object> checkSubscription(Long userId) {
@@ -90,6 +94,12 @@ public class SubscriptionServiceImpl extends ServiceImpl<UserSubscriptionMapper,
             throw new RuntimeException("套餐不存在或已下架");
         }
 
+        // 查询用户 openid
+        SysUser user = sysUserMapper.selectById(userId);
+        if (user == null || user.getOpenid() == null) {
+            throw new RuntimeException("用户信息不存在");
+        }
+
         // 创建订单
         PayOrder order = new PayOrder();
         order.setOrderNo("FSL" + IdUtil.fastSimpleUUID().substring(0, 16).toUpperCase());
@@ -111,17 +121,13 @@ public class SubscriptionServiceImpl extends ServiceImpl<UserSubscriptionMapper,
         sub.setOrderNo(order.getOrderNo());
         baseMapper.insert(sub);
 
-        // 返回支付参数（这里简化处理，实际应调用微信支付统一下单接口）
-        Map<String, Object> payParams = new HashMap<>();
-        payParams.put("orderNo", order.getOrderNo());
-        payParams.put("amount", plan.getPrice());
-        payParams.put("planName", plan.getPlanName());
-        // TODO: 实际项目中需要调用微信支付 API 获取支付参数
-        // payParams.put("timeStamp", ...);
-        // payParams.put("nonceStr", ...);
-        // payParams.put("package", ...);
-        // payParams.put("signType", ...);
-        // payParams.put("paySign", ...);
+        // 调用微信支付统一下单接口，获取支付参数
+        Map<String, Object> payParams = wechatPayService.createMiniProgramPayOrder(
+                user.getOpenid(),
+                order.getOrderNo(),
+                plan.getPrice(),
+                plan.getPlanName()
+        );
 
         return payParams;
     }
@@ -138,6 +144,41 @@ public class SubscriptionServiceImpl extends ServiceImpl<UserSubscriptionMapper,
             sub.setAutoRenew(0);
             sub.setStatus("cancelled");
             baseMapper.updateById(sub);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void handlePaySuccess(String orderNo, String transactionId) {
+        // 1. 更新订单状态
+        LambdaQueryWrapper<PayOrder> orderWrapper = new LambdaQueryWrapper<PayOrder>()
+                .eq(PayOrder::getOrderNo, orderNo);
+        PayOrder order = payOrderMapper.selectOne(orderWrapper);
+
+        if (order == null) {
+            throw new RuntimeException("订单不存在: " + orderNo);
+        }
+
+        if ("paid".equals(order.getStatus())) {
+            log.info("订单已支付，无需重复处理: {}", orderNo);
+            return;
+        }
+
+        order.setStatus("paid");
+        order.setTransactionId(transactionId);
+        order.setPayTime(LocalDateTime.now());
+        payOrderMapper.updateById(order);
+
+        // 2. 更新订阅状态为 active
+        LambdaQueryWrapper<UserSubscription> subWrapper = new LambdaQueryWrapper<UserSubscription>()
+                .eq(UserSubscription::getOrderNo, orderNo);
+        UserSubscription sub = baseMapper.selectOne(subWrapper);
+
+        if (sub != null) {
+            sub.setStatus("active");
+            sub.setStartAt(LocalDateTime.now());
+            baseMapper.updateById(sub);
+            log.info("订阅已激活: orderNo={}, userId={}, planType={}", orderNo, sub.getUserId(), sub.getPlanType());
         }
     }
 }

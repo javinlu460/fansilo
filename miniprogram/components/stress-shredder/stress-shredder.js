@@ -1,5 +1,6 @@
 // components/stress-shredder/stress-shredder.js
 const { getHealingWisdom } = require('../../services/geminiService');
+const api = require('../../services/apiService');
 
 // 情绪配置
 const EMOTION_CONFIG = {
@@ -374,7 +375,18 @@ Component({
           wisdom
         };
 
-        // 4. 彻底切回到表单页面，并清理所有状态
+        // 4. 保存到后端数据库（异步，不阻塞 UI）
+        api.addRecord({
+          stressText: currentText,
+          emotion: currentEmotion,
+          wisdom: wisdom
+        }).then(res => {
+          console.log('[stress-shredder] 记录保存成功:', res.data);
+        }).catch(err => {
+          console.error('[stress-shredder] 记录保存失败:', err);
+        });
+
+        // 5. 彻底切回到表单页面，并清理所有状态
         this.setData({
           input: '',
           isReady: false,
